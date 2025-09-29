@@ -1,11 +1,30 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title>Spring Security Example</title>
+    <meta charset="UTF-8">
+    <title>Главная</title>
 </head>
 <body>
-<h1>Welcome to Index PAGE!</h1>
+<h1>Добро пожаловать!</h1>
 
+<!-- Для гостей -->
+<sec:authorize access="!isAuthenticated()">
+    <a th:href="@{/login}">Войти</a> |
+    <a th:href="@{/registration}">Регистрация</a>
+</sec:authorize>
+
+<!-- Для авторизованных -->
+<sec:authorize access="isAuthenticated()">
+    <p>Привет, <span th:text="${#authentication.name}">Пользователь</span>!</p>
+    <form th:action="@{/logout}" method="post" style="display:inline">
+        <button type="submit">Выйти</button>
+    </form>
+    | <a th:href="@{/user}">Личный кабинет</a>
+    <sec:authorize access="hasRole('ADMIN')">
+        | <a th:href="@{/admin}">Админка</a>
+    </sec:authorize>
+</sec:authorize>
 
 </body>
 </html>
