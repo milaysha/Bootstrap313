@@ -7,11 +7,9 @@
 <body>
 <h2>Вход</h2>
 <form th:action="@{/login}" method="post">
-  <input type="text" name="username" placeholder="Логин" autofocus="true"/><br/>
-  <input type="password" name="password" placeholder="Пароль"/><br/>
+  <input type="text" name="username" placeholder="Логин" autofocus="true"/>
+  <input type="password" name="password" placeholder="Пароль"/>
   <button type="submit">Войти</button>
 </form>
-<a th:href="@{/registration}">Регистрация</a> |
-<a th:href="@{/}">Главная</a>
 </body>
 </html>

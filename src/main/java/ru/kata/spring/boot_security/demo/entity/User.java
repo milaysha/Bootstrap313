@@ -17,8 +17,10 @@ public class User implements UserDetails {
     private String username;
 
     private String password;
+
     @Transient
     private String passwordConfirm;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "t_user_roles",

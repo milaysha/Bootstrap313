@@ -10,8 +10,7 @@
 
 <!-- Для гостей -->
 <sec:authorize access="!isAuthenticated()">
-    <a th:href="@{/login}">Войти</a> |
-    <a th:href="@{/registration}">Регистрация</a>
+    <a th:href="@{/login}">Войти</a>
 </sec:authorize>
 
 <!-- Для авторизованных -->
@@ -23,6 +22,7 @@
     | <a th:href="@{/user}">Личный кабинет</a>
     <sec:authorize access="hasRole('ADMIN')">
         | <a th:href="@{/admin}">Админка</a>
+        | <a th:href="@{/admin/add}">Добавить пользователя</a>
     </sec:authorize>
 </sec:authorize>
 

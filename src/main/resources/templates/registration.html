@@ -5,17 +5,26 @@
     <title>Регистрация</title>
 </head>
 <body>
-<h2>Регистрация</h2>
-<form th:action="@{/registration}" th:object="${userForm}" method="post">
+<h2>Регистрация пользователя</h2>
+
+<form th:action="@{/admin/add}" th:object="${userForm}" method="post">
     <input type="text" th:field="*{username}" placeholder="Логин" autofocus="true"/><br/>
-    <div th:if="${usernameError}" th:text="${usernameError}"></div>
+    <div th:if="${usernameError != null}" th:text="${usernameError}"></div>
 
     <input type="password" th:field="*{password}" placeholder="Пароль"/><br/>
     <input type="password" th:field="*{passwordConfirm}" placeholder="Повторите пароль"/><br/>
-    <div th:if="${passwordError}" th:text="${passwordError}"></div>
+    <div th:if="${passwordError != null}" th:text="${passwordError}"></div>
 
-    <button type="submit">Зарегистрироваться</button>
+    <p>Роли:</p>
+    <div th:each="role : ${roles}">
+        <input type="checkbox" th:name="roleIds" th:value="${role.id}"/>
+        <span th:text="${role.name}"></span><br/>
+    </div>
+
+    <button type="submit">Создать пользователя</button>
 </form>
+
+<a th:href="@{/admin}">Назад к списку пользователей</a> |
 <a th:href="@{/}">Главная</a>
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Редактирование пользователя</title>
+</head>
+<body>
+<h2>Редактирование пользователя</h2>
+
+<form th:action="@{/admin/update}" th:object="${userForm}" method="post">
+  <!-- Скрытое поле с ID -->
+  <input type="hidden" th:field="*{id}"/>
+
+  <!-- Логин -->
+  <input type="text" th:field="*{username}" placeholder="Логин" autofocus="true"/>
+  <div th:if="${usernameError}" th:text="${usernameError}"></div>
+  <br/>
+
+  <!-- Пароль -->
+  <input type="password" th:field="*{password}" placeholder="Новый пароль (оставьте пустым, чтобы не менять)"/><br/>
+  <input type="password" th:field="*{passwordConfirm}" placeholder="Повторите пароль"/><br/>
+  <div th:if="${passwordError}" th:text="${passwordError}" ></div>
+
+  <!-- Список ролей -->
+  <p>Роли:</p>
+  <div th:each="role : ${roles}">
+    <input type="checkbox" th:name="roleIds"
+           th:value="${role.id}"
+           th:checked="${userForm.roles.contains(role)}"/>
+    <span th:text="${role.name}"></span><br/>
+  </div>
+
+  <button type="submit">Сохранить изменения</button>
+</form>
+
+<br/>
+<a th:href="@{/admin}">Назад к списку пользователей</a> |
+<a th:href="@{/}">Главная</a>
+
+</body>
+</html>

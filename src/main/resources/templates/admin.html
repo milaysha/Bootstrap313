@@ -6,6 +6,10 @@
 </head>
 <body>
 <h2>Список пользователей</h2>
+
+<!-- Ссылка на добавление нового пользователя -->
+<a th:href="@{/admin/add}">Добавить пользователя</a><br/><br/>
+
 <table border="1">
   <thead>
   <tr>
@@ -16,6 +20,7 @@
   </tr>
   </thead>
   <tbody>
+  <!-- Перебор всех пользователей -->
   <tr th:each="user : ${allUsers}">
     <td th:text="${user.id}"></td>
     <td th:text="${user.username}"></td>
@@ -23,9 +28,12 @@
       <span th:each="role : ${user.roles}" th:text="${role.name} + ' '"></span>
     </td>
     <td>
-      <form th:action="@{/admin}" method="post">
+      <!-- Редактировать пользователя -->
+      <a th:href="@{/admin/{userId}(userId=${user.id})}">Редактировать</a>
+
+      <!-- Удалить пользователя -->
+      <form th:action="@{/admin/delete}" method="post" style="display:inline">
         <input type="hidden" name="userId" th:value="${user.id}"/>
-        <input type="hidden" name="action" value="delete"/>
         <button type="submit">Удалить</button>
       </form>
     </td>
@@ -33,9 +41,11 @@
   </tbody>
 </table>
 
+<br/>
 <a th:href="@{/}">Главная</a> |
 <form th:action="@{/logout}" method="post" style="display:inline">
   <button type="submit">Выйти</button>
 </form>
+
 </body>
 </html>

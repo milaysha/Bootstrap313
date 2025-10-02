@@ -3,36 +3,92 @@ package ru.kata.spring.boot_security.demo.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import ru.kata.spring.boot_security.demo.entity.User;
+import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
+import ru.kata.spring.boot_security.demo.service.UserServiceImp;
+
+import javax.validation.Valid;
+import java.util.Set;
 
 @Controller
+@RequestMapping("/admin")
 public class AdminController {
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final RoleService roleService;
 
-    @GetMapping("/admin")
+    @Autowired
+    public AdminController(UserService userService, RoleService roleService) {
+        this.userService = userService;
+        this.roleService = roleService;
+    }
+
+    @GetMapping
     public String userList(Model model) {
         model.addAttribute("allUsers", userService.allUsers());
         return "admin";
     }
 
-    @PostMapping("/admin")
-    public String  deleteUser(@RequestParam(required = true, defaultValue = "" ) Long userId,
-                              @RequestParam(required = true, defaultValue = "" ) String action,
-                              Model model) {
-        if (action.equals("delete")){
-            userService.deleteUser(userId);
-        }
+    @PostMapping("/delete")
+    public String deleteUser(@RequestParam Long userId) {
+        userService.deleteUser(userId);
         return "redirect:/admin";
     }
 
-    @GetMapping("/admin/gt/{userId}")
-    public String  gtUser(@PathVariable("userId") Long userId, Model model) {
-        model.addAttribute("allUsers", userService.usergtList(userId));
-        return "admin";
+    @GetMapping("/{userId}")
+    public String editUserPage(@PathVariable Long userId, Model model) {
+        User user = userService.findUserById(userId);
+        model.addAttribute("userForm", user);
+        model.addAttribute("roles", roleService.findAllRoles());
+        return "admin-user";
+    }
+
+    @PostMapping("/update")
+    public String updateUser(@ModelAttribute("userForm") @Valid User userForm,
+                             BindingResult bindingResult,
+                             @RequestParam Set<Long> roleIds,
+                             Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("roles", roleService.findAllRoles());
+            return "admin-user";
+        }
+        if (!userForm.getPassword().equals(userForm.getPasswordConfirm())) {
+            model.addAttribute("passwordError", "Пароли не совпадают");
+            model.addAttribute("roles", roleService.findAllRoles());
+            return "admin-user";
+        }
+        userService.updateUser(userForm, roleIds);
+        return "redirect:/admin";
+    }
+
+    @GetMapping("/add")
+    public String addUserPage(Model model) {
+        model.addAttribute("userForm", new User());
+        model.addAttribute("roles", roleService.findAllRoles());
+        return "registration";
+    }
+
+    @PostMapping("/add")
+    public String addUser(@ModelAttribute("userForm") @Valid User userForm,
+                          BindingResult bindingResult,
+                          @RequestParam Set<Long> roleIds,
+                          Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("roles", roleService.findAllRoles());
+            return "registration";
+        }
+        if (!userForm.getPassword().equals(userForm.getPasswordConfirm())) {
+            model.addAttribute("passwordError", "Пароли не совпадают");
+            model.addAttribute("roles", roleService.findAllRoles());
+            return "registration";
+        }
+        if (!userService.saveUser(userForm, roleIds)) {
+            model.addAttribute("usernameError", "Пользователь с таким именем уже существует");
+            model.addAttribute("roles", roleService.findAllRoles());
+            return "registration";
+        }
+        return "redirect:/admin";
     }
 }

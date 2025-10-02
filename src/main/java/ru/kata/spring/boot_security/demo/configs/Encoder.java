@@ -11,3 +11,4 @@ public class Encoder {
         return new BCryptPasswordEncoder();
     }
 }
+
