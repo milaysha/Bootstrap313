@@ -6,14 +6,18 @@ import javax.persistence.*;
 import java.util.Set;
 
 @Entity
-@Table(name = "t_role")
+@Table(name = "t_role", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
 public class Role implements GrantedAuthority {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true)
     private String name;
 
     @ManyToMany(mappedBy = "roles")
     private Set<User> users;
+
     public Role() {
     }
 
@@ -26,6 +30,7 @@ public class Role implements GrantedAuthority {
         this.name = name;
     }
 
+    // геттеры и сеттеры
     public Long getId() {
         return id;
     }

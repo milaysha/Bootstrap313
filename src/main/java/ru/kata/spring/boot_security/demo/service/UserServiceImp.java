@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import ru.kata.spring.boot_security.demo.entity.User;
 import ru.kata.spring.boot_security.demo.repositore.UserRepository;
 
+import javax.transaction.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -38,6 +39,7 @@ public class UserServiceImp implements UserService, UserDetailsService {
     }
 
     @Override
+    @Transactional
     public boolean saveUser(User user, Set<Long> roleIds) {
         if (userRepository.findByUsername(user.getUsername()) != null) {
             return false;
@@ -49,6 +51,7 @@ public class UserServiceImp implements UserService, UserDetailsService {
     }
 
     @Override
+    @Transactional
     public User updateUser(User user, Set<Long> roleIds) {
         user.setRoles(new HashSet<>(roleService.findRolesByIds(roleIds)));
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -56,6 +59,7 @@ public class UserServiceImp implements UserService, UserDetailsService {
     }
 
     @Override
+    @Transactional
     public boolean deleteUser(Long userId) {
         if (userRepository.findById(userId).isPresent()) {
             userRepository.deleteById(userId);

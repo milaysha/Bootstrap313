@@ -25,9 +25,11 @@ public class AdminController {
         this.roleService = roleService;
     }
 
+
     @GetMapping
     public String userList(Model model) {
         model.addAttribute("allUsers", userService.allUsers());
+        model.addAttribute("roles", roleService.findAllRoles()); // добавляем список всех ролей
         return "admin";
     }
 
@@ -92,3 +94,4 @@ public class AdminController {
         return "redirect:/admin";
     }
 }
+
